@@ -1,0 +1,9 @@
+---
+// Primary/secondary action with the brand circle marker on the left (concept: «Кнопка»).
+interface Props { href: string; variant?: "on-red" | "primary" | "outline-light" | "outline"; class?: string; rec?: string; external?: boolean; }
+const { href, variant = "primary", class: cls, rec, external = false } = Astro.props;
+---
+<a class:list={["btn", `btn--${variant}`, cls]} href={href} data-rec={rec} {...(external ? { target: "_blank", rel: "noopener" } : {})}>
+  <span class="btn__marker" aria-hidden="true"></span>
+  <span class="btn__body"><slot /></span>
+</a>

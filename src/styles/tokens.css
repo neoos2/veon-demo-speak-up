@@ -1,0 +1,70 @@
+/* Hallmark · shape: one-page scale (lessons 0 → 500 → C1) · genre: modern-minimal · theme: custom · job: book · idea: "Англійська, виміряна уроками: шкала від першого безкоштовного уроку до C1" · vibe: "червоне коло на лінійці уроків, чесно"
+ * paper: #FFFFFF · accent: #E5231B · display: Fixel Display · body: Fixel Text · hero: червоне поле, білий H1 на 8 колонок, шкала 0→500 занять з колом на «Пробний урок» · nav: біла смуга на всю сітку, 7 якорів, телефон, Telegram, CTA · footer: білий, червона шкала з колом на C1, 4 колонки · imagery: none · signature: коло-маркер на шкалі уроків
+ * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: E (no photos), answered with data graphics built from client facts (lesson scale, cells, proportional price bars, 65% bar) */
+/* Hallmark · waive 7b · paper #FFFFFF and white text on #E5231B / #1B1A1F · concept.md fixes pure white as bg and on-colour (veon-concept colors) */
+/* Hallmark · waive 59 · 10 sections · section order and ids are fixed by ux/demo-home.md §5 and the veon-concept block */
+/* Hallmark · waive 71 · FAQ summaries · rows of a closed accordion, the space below each head is the summary padding, not a gap to content */
+/* Hallmark · finish F4 · the white button on red fields and the red button on white are one primary action (Telegram); only the field colour changes */
+/* Line 1 of this file is the Hallmark stamp (docs/process/hallmark.md): fill it from design/concept.md; waivers go right below it. */
+/* Client design tokens from design/concept.md (veon-concept: colors, fonts). */
+:root {
+  /* colour roles */
+  --color-bg: #FFFFFF;
+  --color-text: #1B1A1F;
+  --color-muted: #5C5D66;
+  --color-surface: #EEF0F4;
+  --color-border: #D5D8DF;
+  --color-brand: #E5231B;
+  --color-accent: #B3140D;
+  --color-on-accent: #FFFFFF;
+  --color-accent-ink: #FFFFFF;
+  --color-inverse: #1B1A1F;
+  --color-on-inverse: #FFFFFF;
+
+  /* type */
+  --font-display: "Fixel Display", system-ui, sans-serif;
+  --font-body: "Fixel Text", system-ui, sans-serif;
+  --fs-xs: 0.8125rem;   /* 13: scale captions only */
+  --fs-s: 0.9375rem;    /* 15 */
+  --fs-m: 1.125rem;     /* 18 */
+  --fs-l: 1.5rem;       /* 24 */
+  --fs-xl: clamp(1.75rem, 1.2rem + 2.2vw, 2.25rem);  /* 36 */
+  --fs-2xl: clamp(2.25rem, 1.2rem + 4vw, 4rem);      /* 64 */
+  --fs-h1: clamp(2.5rem, 1.2rem + 4.8vw, 5.5rem);    /* 88 at 1440+: H1 + offer + scale fit the first screen up to 1920 */
+  --fs-guarantee: clamp(7rem, 3rem + 16vw, 14rem);
+  --lh-text: 1.5;
+  --lh-display: 1.05;
+  --track-display: -0.02em;
+
+  /* space (multiples of 8) */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 48px;
+  --s-6: 64px;
+  --s-7: 96px;
+  --s-8: 144px;
+  --section-y: clamp(64px, 2.5rem + 4vw, 120px);
+
+  /* grid */
+  --container: 1320px;
+  --gutter: 24px;
+  --space: clamp(20px, 5vw, 64px);
+  --header-h: 60px;
+
+  /* shape */
+  --radius: 2px;
+  --marker: 10px;
+  --line: 2px;
+  --tap: 48px;
+
+  /* motion */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur: 600ms;
+  --dur-micro: 180ms;
+}
+@media (min-width: 1024px) {
+  :root { --header-h: 72px; }
+}

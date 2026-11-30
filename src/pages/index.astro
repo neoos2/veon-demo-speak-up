@@ -1,0 +1,482 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Icon from "../components/Icon.astro";
+import Cta from "../components/Cta.astro";
+import displayFont from "../assets/fonts/FixelDisplay-SemiBold.woff2?url";
+import "../styles/fonts.css";
+import "../styles/site.css";
+
+// Client channels (veon/client.json → company.contacts)
+const TG = "https://t.me/SpeakUpUAbot";
+const TEL = "tel:+380931707867";
+const TEL_TEXT = "+38 093 170 78 67";
+const TEL_B2B = "tel:+380672401119";
+const TEL_B2B_TEXT = "+38 067 240 11 19";
+const MAIL = "feedback@speak-up.com.ua";
+const HOURS = "Пн–Пт 10:00–21:30";
+const NOTE = "Розділ у розробці";
+
+const nav = [
+  ["programs", "Програми"],
+  ["how", "Як навчаємось"],
+  ["guarantee", "Гарантія"],
+  ["prices", "Ціни"],
+  ["business", "Компаніям"],
+  ["faq", "Питання"],
+  ["contact", "Контакти"],
+];
+
+// Lesson scale: a tick every 40 lessons, 500 = C1 (B-006)
+const ticks = [0, 40, 80, 120, 160, 200, 240, 280, 320, 360, 400, 440, 480, 500];
+const keyTicks = new Set([0, 40, 500]);
+
+// Prices (company.products_services[0–5])
+const adults = [
+  { name: "1 рівень", meta: "40 уроків, 3 місяці", lessons: 40, big: "248", unit: "за урок", lines: ["3 300 грн за місяць", "9 900 грн за пакет"], old: "" },
+  { name: "2 рівні", meta: "80 уроків, 6 місяців", lessons: 80, big: "187", unit: "за урок", lines: ["14 952 грн за пакет зі знижкою"], old: "17 954 грн" },
+  { name: "4 рівні", meta: "160 уроків, 12 місяців", lessons: 160, big: "125", unit: "за урок", lines: ["1 665 грн за місяць", "19 980 грн за пакет зі знижкою"], old: "32 269 грн" },
+];
+const kids = [
+  { name: "1 семестр", meta: "30 уроків, 4 місяці", lessons: 30, big: "3 748", unit: "за місяць", lines: ["14 990 грн за семестр"], old: "17 990 грн" },
+  { name: "2 семестри", meta: "60 уроків, 9 місяців", lessons: 60, big: "2 553", unit: "за місяць", lines: ["22 980 грн за два семестри"], old: "25 980 грн" },
+];
+
+const programs = [
+  {
+    id: "adults", word: "дорослих", title: "Дорослим",
+    facts: ["Групи до 8 людей, індивідуальні заняття або Premium.", "Рівень — 40 уроків: 20 з викладачем і 20 мультимедійних, близько 3 місяців.", "Від 125 грн за урок у пакеті на 4 рівні."],
+    link: { href: "#prices", tab: "adults", text: "Ціни для дорослих" }, future: "Програма для дорослих",
+  },
+  {
+    id: "kids", word: "дітей 6–15", title: "Дітям 6–15 років",
+    facts: ["Kids 7-11 і Teens 11+, підготовка до НМТ.", "Семестр — 4 місяці, 30 уроків.", "Окремі групи Premium з носієм мови."],
+    link: { href: "#prices", tab: "kids", text: "Ціни для дітей" }, future: "Програма для дітей",
+  },
+  {
+    id: "special", word: "IT та IELTS", title: "IT та IELTS",
+    facts: ["Спецкурси: англійська для IT і підготовка до IELTS.", "IELTS у міні-групі 3–5 людей: 24 заняття по 90 хв і 2 індивідуальні.", "Курс IELTS — 18 780 грн, 4 щомісячні платежі."],
+    link: { href: TG, tab: "", text: "Запитати в Telegram" }, future: "Спецкурси та IELTS",
+  },
+  {
+    id: "corp", word: "компаній", title: "Компаніям",
+    facts: ["Онлайн або в офісі компанії.", "Щомісячні звіти про відвідуваність і прогрес.", `Окремий телефон для компаній: ${TEL_B2B_TEXT}.`],
+    link: { href: "#business", tab: "", text: "Навчання для компаній" }, future: "Корпоративні програми",
+  },
+];
+
+const faq = [
+  ["Що таке Speak Up?", "Школа англійської, яка працює в Україні з 2006 року. Раніше в мережі було 13 офісних шкіл у 6 містах, з 2023–2024 років школа навчає лише онлайн, по всій Україні."],
+  ["З якого віку можна навчатися?", "Для дітей 6–15 років є програми Kids 7-11 і Teens 11+, а також підготовка до НМТ. Для дорослих — групи до 8 людей, індивідуальні заняття і Premium."],
+  ["Чи можна спробувати безкоштовно?", "Так. Безкоштовні і пробний урок, і тест рівня (близько 15 хв). Напишіть у Telegram або зателефонуйте, і ми підберемо час."],
+  ["Як проходять онлайн-заняття?", "Рівень складається з 40 уроків: 20 з викладачем онлайн і 20 мультимедійних на платформі Student Zone, яка доступна 24/7. Методика — Blended Learning."],
+  ["Як працює гарантія результату?", "Гарантія письмова і прописана в договорі: якщо на фінальному тесті рівня менше 65%, рівень повторюєте безкоштовно. Це діє і на акції."],
+  ["Скільки триває один рівень?", "Близько 3 місяців, це 40 уроків. Після кожного рівня ви отримуєте сертифікат. Від нуля до C1 — 500 занять."],
+];
+
+const title = "Курси англійської онлайн з гарантією результату | Speak Up";
+const description = "Онлайн-курси англійської Speak Up для дорослих, дітей 6–15 і компаній. Гарантія результату в договорі, безкоштовний пробний урок, від 125 грн за урок.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "EducationalOrganization",
+      name: "Speak Up",
+      legalName: "ТОВ «Стаді Сістемс Київ»",
+      foundingDate: "2006",
+      areaServed: "UA",
+      telephone: "+380931707867",
+      email: MAIL,
+      sameAs: ["https://www.instagram.com/speakup.ua/", "https://www.facebook.com/SpeakUpSchool"],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    },
+  ],
+};
+---
+<Base lang="uk" title={title} description={description} rec="R-SP-05">
+  <Fragment slot="head">
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin data-rec="R-SP-03" />
+    <meta name="theme-color" content="#E5231B" />
+    <link rel="icon" type="image/png" href="logo-speakup.png" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </Fragment>
+
+  <header id="header" class="site-header" slot="header" data-rec="R-UX-01">
+    <div class="container header__in">
+      <a class="logo" href="#hero">
+        <picture>
+          <source srcset="logo.webp" type="image/webp" />
+          <img src="logo.png" width="44" height="44" alt="Speak Up — на початок сторінки" fetchpriority="high" />
+        </picture>
+      </a>
+      <nav class="nav" id="site-nav" aria-label="Розділи сторінки">
+        <ul class="nav__list">
+          {nav.map(([id, label]) => <li><a class="nav__link" href={`#${id}`}>{label}</a></li>)}
+        </ul>
+        <div class="nav__extra">
+          <FutureLink note={NOTE} class="nav__future">Student Zone</FutureLink>
+          <a class="nav__phone" href={TEL}>{TEL_TEXT}<span>{HOURS}</span></a>
+        </div>
+      </nav>
+      <div class="header__actions">
+        <FutureLink note={NOTE} class="hdr-sz">Student Zone</FutureLink>
+        <a class="hdr-icon hdr-tg" href={TG} target="_blank" rel="noopener">
+          <Icon name="telegram" />
+          <span class="hdr-tg__label">Telegram</span>
+        </a>
+        <a class="hdr-icon hdr-phone" href={TEL}>
+          <Icon name="phone" />
+          <span class="hdr-phone__text"><span class="hdr-phone__num">{TEL_TEXT}</span><span class="hdr-phone__hours">{HOURS}</span></span>
+        </a>
+        <Cta href={TG} variant="primary" class="hdr-cta" external>Пробний урок</Cta>
+        <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav">
+          <Icon name="menu" size={24} />
+          <span class="visually-hidden">Меню</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. hero -->
+  <Section id="hero" class="hero">
+    <div class="container hero__grid">
+      <h1 class="hero__title">Курси англійської онлайн з гарантією результату в договорі</h1>
+      <div class="hero__offer">
+        <p class="hero__lead">Не набрали 65% на фінальному тесті — рівень повторюєте безкоштовно. Перший урок теж безкоштовний.</p>
+        <div class="hero__actions">
+          <Cta href={TG} variant="on-red" class="hero__tg" external>Пробний урок у Telegram</Cta>
+          <a class="hero__phone" href={TEL}>
+            <Icon name="phone" />
+            <span><span class="hero__phone-num">{TEL_TEXT}</span><span class="hero__phone-hours">{HOURS}</span></span>
+          </a>
+          <FutureLink note={NOTE} class="hero__test">Тест рівня (15 хв)</FutureLink>
+        </div>
+      </div>
+      <p class="hero__facts">В Україні з 2006 року, понад 200 000 випускників, понад 50 викладачів. Навчаємо онлайн по всій Україні.</p>
+
+      <div class="hscale">
+        <p class="hscale__bracket">1 рівень = 40 уроків ≈ 3 міс.</p>
+        <p class="hscale__end">500 занять → <b>C1</b></p>
+        <div class="hscale__track" aria-hidden="true">
+          <span class="hscale__brk"></span>
+          <span class="hscale__line"></span>
+          {ticks.map((v, i) => (
+            <span class:list={["tick", { "tick--key": keyTicks.has(v), "tick--start": v === 0, "tick--end": v === 500 }]} style={`--x:${v / 500};--i:${i}`} data-v={v}></span>
+          ))}
+          <span class="hscale__dot"></span>
+        </div>
+        <p class="hscale__start">Пробний урок — безкоштовно</p>
+        <p class="hscale__src">за даними школи</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 2. programs -->
+  <Section id="programs" class="programs section">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title">Програми</h2>
+        <p class="sec-lead">Оберіть, для кого навчання: умови, формат і ціни відкриються нижче.</p>
+      </div>
+      <p class="switch" data-tabs="programs">
+        <span class="switch__lead">Англійська для</span>
+        <span class="switch__tabs" role="tablist" aria-label="Програми">
+          {programs.map((p, i) => (
+            <button class="switch__tab" type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{p.word}</button>
+          ))}
+          <span class="switch__ink" aria-hidden="true"></span>
+        </span>
+      </p>
+      <div class="switch__panels">
+        {programs.map((p) => (
+          <div class="prog" role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} tabindex="0">
+            <h3 class="prog__title">{p.title}</h3>
+            <ul class="prog__facts">
+              {p.facts.map((f) => <li>{f}</li>)}
+            </ul>
+            <div class="prog__links">
+              <a class="tlink" href={p.link.href} data-price-tab={p.link.tab || undefined} {...(p.link.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                {p.link.text}<Icon name="arrow" size={18} />
+              </a>
+              <FutureLink note={NOTE} class="fl">{p.future}</FutureLink>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <!-- 3. how -->
+  <Section id="how" class="how section">
+    <div class="container how__grid">
+      <div class="sec-head">
+        <h2 class="sec-title">Як проходить рівень</h2>
+        <p class="sec-lead">Методика Blended Learning: половина уроків з викладачем, половина — мультимедійні на платформі.</p>
+      </div>
+      <ol class="start">
+        <li class="start__step"><FutureLink note={NOTE} class="fl">Тест рівня (15 хв)</FutureLink></li>
+        <li class="start__step"><a class="tlink" href={TG} target="_blank" rel="noopener">Безкоштовний пробний урок</a></li>
+        <li class="start__step start__step--now">Рівень: 40 уроків</li>
+      </ol>
+      <div class="level">
+        <div class="cells" aria-hidden="true">
+          {Array.from({ length: 40 }, (_, i) => <span class:list={["cell", { "cell--self": i >= 20 }]}></span>)}
+        </div>
+        <ul class="level__legend">
+          <li><span class="sw" aria-hidden="true"></span><b>20 уроків з викладачем</b> онлайн у групі або індивідуально</li>
+          <li><span class="sw sw--self" aria-hidden="true"></span><b>20 мультимедійних уроків</b> у Student Zone, доступна 24/7</li>
+        </ul>
+        <div class="level__end">
+          <p><span class="level__num">≈ 3 міс.</span> на один рівень</p>
+          <p><span class="level__num">Сертифікат</span> після кожного рівня</p>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 4. guarantee -->
+  <Section id="guarantee" class="guarantee section">
+    <div class="container g__grid">
+      <div class="sec-head g__head">
+        <h2 class="sec-title">Гарантія результату в договорі</h2>
+        <p class="g__text">Якщо на фінальному тесті рівня менше 65%, рівень повторюєте безкоштовно. Так прописано в договорі, діє і на акції.</p>
+        <FutureLink note={NOTE} class="fl">Договір оферти</FutureLink>
+      </div>
+      <div class="g__figure">
+        <p class="g__num" aria-hidden="true">65%</p>
+        <div class="gbar" data-reveal aria-hidden="true">
+          <span class="gbar__track"></span>
+          <span class="gbar__fill"></span>
+          <span class="gbar__line" data-v="65%"></span>
+          <span class="gbar__lim gbar__lim--0" data-v="0%"></span>
+          <span class="gbar__lim gbar__lim--100" data-v="100%"></span>
+        </div>
+        <p class="g__caption">Межа на фінальному тесті рівня: нижче неї рівень повторюється без оплати.</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 5. prices -->
+  <Section id="prices" class="prices section">
+    <div class="container">
+      <div class="sec-head prices__head">
+        <h2 class="sec-title">Ціни</h2>
+        <p class="sec-lead">Чим довший пакет, тим дешевший урок. Довжина смуги — кількість уроків у пакеті.</p>
+      </div>
+      <div class="ptabs" role="tablist" aria-label="Ціни для">
+        <button class="ptab" type="button" role="tab" id="ptab-adults" aria-controls="ppanel-adults" aria-selected="true" tabindex="0">Дорослим</button>
+        <button class="ptab" type="button" role="tab" id="ptab-kids" aria-controls="ppanel-kids" aria-selected="false" tabindex="-1">Дітям 6–15</button>
+      </div>
+
+      <div class="ppanel" role="tabpanel" id="ppanel-adults" aria-labelledby="ptab-adults">
+        <h3 class="ppanel__title">Дорослим, групи до 8 людей</h3>
+        <ul class="pkgs" data-reveal data-rec="R-UX-05">
+          {adults.map((p, i) => (
+            <li class="pkg" style={`--w:${p.lessons / 160};--i:${i}`}>
+              <div class="pkg__head"><h4 class="pkg__name">{p.name}</h4><p class="pkg__meta">{p.meta}</p></div>
+              <div class="pkg__bar" aria-hidden="true"><span></span></div>
+              <div class="pkg__price"><p class="pkg__big">{p.big}<span> грн</span></p><p class="pkg__unit">{p.unit}</p></div>
+              <div class="pkg__more">
+                {p.lines.map((l) => <p>{l}</p>)}
+                {p.old && <p class="pkg__old"><span class="visually-hidden">стандартна ціна </span><s>{p.old}</s></p>}
+              </div>
+              <Cta href={TG} variant="primary" class="pkg__cta" external>Пробний урок</Cta>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="ppanel" role="tabpanel" id="ppanel-kids" aria-labelledby="ptab-kids">
+        <h3 class="ppanel__title">Дітям 6–15 років</h3>
+        <ul class="pkgs" data-reveal>
+          {kids.map((p, i) => (
+            <li class="pkg" style={`--w:${p.lessons / 60};--i:${i}`}>
+              <div class="pkg__head"><h4 class="pkg__name">{p.name}</h4><p class="pkg__meta">{p.meta}</p></div>
+              <div class="pkg__bar" aria-hidden="true"><span></span></div>
+              <div class="pkg__price"><p class="pkg__big">{p.big}<span> грн</span></p><p class="pkg__unit">{p.unit}</p></div>
+              <div class="pkg__more">
+                {p.lines.map((l) => <p>{l}</p>)}
+                {p.old && <p class="pkg__old"><span class="visually-hidden">стандартна ціна </span><s>{p.old}</s></p>}
+              </div>
+              <Cta href={TG} variant="primary" class="pkg__cta" external>Пробний урок</Cta>
+            </li>
+          ))}
+          <li class="pkg pkg--premium">
+            <div class="pkg__head"><h4 class="pkg__name">Premium з носієм мови</h4><p class="pkg__meta">групи для дітей 6–15 років</p></div>
+            <div class="pkg__prem">
+              <p><b>19 900 грн</b> за 1 семестр <span class="pkg__old"><span class="visually-hidden">стандартна ціна </span><s>24 900 грн</s></span></p>
+              <p><b>29 900 грн</b> за 2 семестри <span class="pkg__old"><span class="visually-hidden">стандартна ціна </span><s>39 800 грн</s></span></p>
+            </div>
+            <Cta href={TG} variant="primary" class="pkg__cta" external>Пробний урок</Cta>
+          </li>
+        </ul>
+      </div>
+
+      <div class="prices__extra" data-rec="R-UX-07">
+        <p class="prices__parts"><b>Оплата частинами:</b> ПриватБанк, monobank.</p>
+        <ul class="prices__other">
+          <li><FutureLink note={NOTE} class="fl">Індивідуальні заняття — 698–1 838 грн за урок</FutureLink></li>
+          <li><FutureLink note={NOTE} class="fl">IELTS — 18 780 грн</FutureLink></li>
+          <li><FutureLink note={NOTE} class="fl">Premium для дорослих — від 15 900 грн</FutureLink></li>
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 6. reviews -->
+  <Section id="reviews" class="reviews section" rec="R-UX-03">
+    <div class="container rv__grid">
+      <div class="sec-head">
+        <h2 class="sec-title">Відгуки студентів</h2>
+        <p class="sec-lead">Відгуки з сайту школи, з іменами і датами.</p>
+      </div>
+      <figure class="rv-main">
+        <blockquote class="rv-main__q"><p>«…знайома з цією школою вже 10 років… Зараз я вже на рівні Upper-Intermediate»</p></blockquote>
+        <div class="lv" aria-hidden="true">
+          {["A1", "A2", "B1", "B2", "C1"].map((l) => <span class:list={["lv__mark", { "lv__mark--here": l === "B2" }]}>{l}</span>)}
+        </div>
+        <figcaption class="rv__by"><b>Тамара</b>, <time datetime="2026-07-29">29.07.2026</time>, відгук із сайту школи</figcaption>
+      </figure>
+      <div class="rv-list">
+        <figure class="rv">
+          <blockquote><p>«Дуже крута школа! Навчання проходить легко й цікаво, багато розмовної практики»</p></blockquote>
+          <figcaption class="rv__by"><b>Євгеній</b>, <time datetime="2026-04-07">07.04.2026</time>, відгук із сайту школи</figcaption>
+        </figure>
+        <figure class="rv">
+          <blockquote><p>«Спочатку в класах, а зараз онлайн… Я був на різних курсах, але ці дійсно навчають. І ціни помірні»</p></blockquote>
+          <figcaption class="rv__by"><b>Валерій Фабрикант</b>, <time datetime="2026-03-18">18.03.2026</time>, відгук із сайту школи</figcaption>
+        </figure>
+        <figure class="rv">
+          <blockquote><p>«Вдячна школі Speak Up за зручний графік та підбір тем занять»</p></blockquote>
+          <figcaption class="rv__by"><b>Тетяна Ярошенко</b>, <time datetime="2026-02-23">23.02.2026</time>, відгук із сайту школи</figcaption>
+        </figure>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 7. business -->
+  <Section id="business" class="business section">
+    <div class="container biz__grid">
+      <div class="sec-head">
+        <h2 class="sec-title">Компаніям</h2>
+        <p class="sec-lead">Корпоративне навчання англійської для команд.</p>
+      </div>
+      <div class="biz__body">
+        <p class="biz__big">Щомісячний звіт про відвідуваність і прогрес кожного співробітника</p>
+        <ul class="biz__facts">
+          <li>Заняття онлайн або в офісі компанії.</li>
+          <li>Відгук ArcelorMittal Кривий Ріг — на сторінці корпоративних програм.</li>
+        </ul>
+        <div class="biz__contact">
+          <a class="biz__phone" href={TEL_B2B}>{TEL_B2B_TEXT}</a>
+          <p class="biz__note">Телефон для компаній. Або напишіть: <a href={`mailto:${MAIL}`}>{MAIL}</a></p>
+          <FutureLink note={NOTE} class="fl">Корпоративні програми</FutureLink>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 8. faq -->
+  <Section id="faq" class="faq section">
+    <div class="container faq__grid">
+      <div class="faq__side">
+        <h2 class="sec-title">Питання</h2>
+        <p class="sec-lead">Не знайшли відповіді? Напишіть у <a href={TG} target="_blank" rel="noopener">Telegram</a>.</p>
+        <FutureLink note={NOTE} class="fl">Усі питання</FutureLink>
+      </div>
+      <div class="faq__list">
+        {faq.map(([q, a], i) => (
+          <details class="qa" open={i === 0}>
+            <summary class="qa__q"><h3>{q}</h3><span class="qa__icon" aria-hidden="true"><Icon name="plus" size={22} /></span></summary>
+            <p class="qa__a">{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <!-- 9. contact -->
+  <Section id="contact" class="contact">
+    <div class="container contact__grid">
+      <h2 class="contact__title">Почніть з безкоштовного уроку</h2>
+      <div class="contact__body">
+        <p class="contact__lead">Напишіть у Telegram, відповімо і підберемо час пробного уроку.</p>
+        <Cta href={TG} variant="on-red" class="contact__tg" external>Пробний урок у Telegram <span class="btn__sub">цілодобово</span></Cta>
+        <a class="contact__phone" href={TEL}>{TEL_TEXT}</a>
+        <p class="contact__hours">{HOURS}, Сб–Нд вихідні</p>
+      </div>
+    </div>
+  </Section>
+
+  <footer id="footer" class="site-footer" slot="footer">
+    <div class="fscale" aria-hidden="true">
+      <span class="fscale__line"></span>
+      {ticks.map((v) => <span class="ftick" style={`--x:${v / 500}`}></span>)}
+      <span class="fscale__dot"></span>
+    </div>
+    <div class="container">
+      <p class="fscale__label"><b>C1</b> — 500 занять від першого уроку</p>
+      <div class="footer__cols">
+        <div class="fcol">
+          <h2 class="fcol__title">Контакти</h2>
+          <ul>
+            <li><a href={TEL}>{TEL_TEXT}</a></li>
+            <li><a href={TEL_B2B}>{TEL_B2B_TEXT}</a> <span class="fcol__muted">для компаній</span></li>
+            <li><a href={`mailto:${MAIL}`}>{MAIL}</a></li>
+            <li><a href={TG} target="_blank" rel="noopener">Telegram</a> <span class="fcol__muted">цілодобово</span></li>
+            <li class="fcol__muted">{HOURS}</li>
+          </ul>
+        </div>
+        <div class="fcol">
+          <h2 class="fcol__title">Програми</h2>
+          <ul>
+            <li><FutureLink note={NOTE} class="fl">Для дорослих</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Дітям і підліткам</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Спецкурси та IELTS</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Індивідуальні заняття</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Speak Up Premium</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Student Zone</FutureLink></li>
+          </ul>
+        </div>
+        <div class="fcol" data-rec="R-UX-08">
+          <h2 class="fcol__title">Онлайн-курси</h2>
+          <ul>
+            {["Київ", "Львів", "Одеса", "Дніпро", "Харків", "Кривий Ріг"].map((c) => (
+              <li><FutureLink note={NOTE} class="fl">Онлайн-курси: {c}</FutureLink></li>
+            ))}
+          </ul>
+        </div>
+        <div class="fcol">
+          <h2 class="fcol__title">Школа</h2>
+          <ul>
+            <li><FutureLink note={NOTE} class="fl">Про школу</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Блог</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Договір оферти</FutureLink></li>
+            <li><FutureLink note={NOTE} class="fl">Політика конфіденційності</FutureLink></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>ТОВ «Стаді Сістемс Київ». Speak Up, в Україні з 2006 року.</p>
+        <ul class="footer__social" data-rec="SM-R011">
+          <li><a href="https://www.instagram.com/speakup.ua/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/SpeakUpSchool" target="_blank" rel="noopener">Facebook</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <div class="mbar" data-rec="R-UX-06">
+    <Cta href={TG} variant="primary" class="mbar__tg" external>Пробний урок</Cta>
+    <a class="mbar__tel" href={TEL}><Icon name="phone" size={22} /><span>Телефон</span></a>
+  </div>
+
+  <script>
+    import "../scripts/page.ts";
+  </script>
+</Base>
